@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday, Ghada</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink:    #ff69b4;
+    --rose:    #ff1493;
+    --deep:    #c2185b;
+    --blush:   #ffc0cb;
+    --soft:    #ffb6c1;
+    --ink:     #DE3163;
+    --petal:   #fff0f5;
+    --hot:     #ff007f;
+    --bubble:  #ff4da6;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--petal);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS fireworks ── */
+  #fireworks-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 99;
+  }
+
+  /* ── starfield ── */
+  #stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute; border-radius: 50%; background: #ffb6c1;
+    animation: twinkle var(--d,3s) ease-in-out infinite alternate;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    from { opacity:0; transform:scale(0.6); }
+    to   { opacity:var(--o,0.6); transform:scale(1); }
+  }
+
+  /* ── rose petals ── */
+  #petals-wrap {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+  }
+  .rp {
+    position: absolute; top: -60px;
+    border-radius: 60% 40% 60% 40% / 50% 50% 50% 50%;
+    opacity: 0;
+    animation: petalFall linear infinite;
+  }
+  @keyframes petalFall {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.8);   opacity:0; }
+    8%   { opacity: 0.8; }
+    85%  { opacity: 0.6; }
+    100% { transform: translateY(105vh) rotate(540deg) scale(1.1); opacity:0; }
+  }
+
+  /* ── floating hearts ── */
+  #hearts-wrap {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden;
+  }
+  .fh {
+    position: absolute; bottom: -60px;
+    opacity: 0;
+    animation: heartFloat linear infinite;
+  }
+  @keyframes heartFloat {
+    0%   { transform: translateY(0) scale(0.6) rotate(-10deg); opacity:0; }
+    10%  { opacity: 0.9; }
+    80%  { opacity: 0.5; }
+    100% { transform: translateY(-110vh) scale(1.1) rotate(10deg); opacity:0; }
+  }
+
+  /* ── sparkles around name ── */
+  .sparkle-wrap {
+    position: relative; display: inline-block;
+  }
+  .sp {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--hot);
+    animation: sparkPulse var(--sd,1.4s) ease-in-out infinite;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes sparkPulse {
+    0%,100% { opacity:0; transform:scale(0.3) translate(var(--sx,0px),var(--sy,0px)); }
+    50%      { opacity:1; transform:scale(1)   translate(var(--sx,0px),var(--sy,0px)); }
+  }
+
+  /* ── glow on name ── */
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-weight: 300;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 1;
+    color: #fff;
+    opacity: 0;
+    animation: riseIn 1.2s 0.6s forwards, nameGlow 3s 1.8s ease-in-out infinite alternate;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0 20px rgba(255,105,180,0.5);
+  }
+  @keyframes nameGlow {
+    from { text-shadow: 0 0 20px rgba(255,105,180,0.5), 0 0 40px rgba(255,20,147,0.3); }
+    to   { text-shadow: 0 0 40px rgba(255,105,180,1), 0 0 80px rgba(255,20,147,0.7), 0 0 120px rgba(255,0,127,0.4); }
+  }
+
+  /* ── GIF ANIMATION in hero ── */
+  .hero-gif-wrap {
+    margin-top: 36px;
+    opacity: 0;
+    animation: riseIn 1.2s 1.5s forwards;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-gif {
+    width: clamp(180px, 40vw, 320px);
+    height: auto;
+    border-radius: 50%;
+    border: 4px solid var(--hot);
+    box-shadow:
+      0 0 0 6px rgba(255, 0, 127, 0.25),
+      0 0 40px rgba(255, 20, 147, 0.6),
+      0 0 80px rgba(255, 0, 127, 0.3);
+    animation: gifPulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes gifPulse {
+    from { box-shadow: 0 0 0 6px rgba(255,0,127,0.25), 0 0 40px rgba(255,20,147,0.6), 0 0 80px rgba(255,0,127,0.3); }
+    to   { box-shadow: 0 0 0 10px rgba(255,0,127,0.4), 0 0 70px rgba(255,20,147,1),   0 0 120px rgba(255,0,127,0.6); }
+  }
+
+  /* ── sections ── */
+  section {
+    position: relative; z-index: 3;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 80px 24px;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, #8b0050 0%, var(--ink) 70%);
+  }
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif; font-weight: 200;
+    letter-spacing: 0.35em; font-size: 0.75rem;
+    color: var(--blush); text-transform: uppercase;
+    margin-bottom: 28px; opacity: 0;
+    animation: riseIn 1s 0.3s forwards;
+  }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: clamp(1.1rem,3vw,1.5rem);
+    color: var(--blush); margin-top: 16px; opacity: 0;
+    animation: riseIn 1s 1s forwards;
+    letter-spacing: 0.08em;
+  }
+  .hero-divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 36px auto 0; width: min(340px,80vw);
+    opacity: 0; animation: riseIn 1s 1.3s forwards;
+  }
+  .hero-divider span { flex:1; height:1px; background:var(--rose); opacity:0.6; }
+  .hero-divider em {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.1rem; color: var(--petal); white-space: nowrap;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 36px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: riseIn 1s 2.2s forwards;
+    color: var(--pink); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .scroll-hint::after {
+    content:''; display:block; width:1px; height:40px;
+    background: linear-gradient(to bottom, var(--hot), transparent);
+    animation: scrollPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity:0.3; transform:scaleY(0.7); }
+    50%     { opacity:1;   transform:scaleY(1); }
+  }
+
+  /* ── PHOTO ── */
+  #photo {
+    background: linear-gradient(180deg, var(--ink) 0%, #7a003f 50%, var(--ink) 100%);
+  }
+  .photo-label {
+    font-family: 'Jost', sans-serif; font-weight: 200;
+    letter-spacing: 0.3em; font-size: 0.7rem;
+    color: var(--blush); text-transform: uppercase; margin-bottom: 32px;
+  }
+  .photo-frame {
+    position: relative; width: min(380px,85vw); cursor: pointer;
+    animation: frameFloat 4s ease-in-out infinite;
+  }
+  @keyframes frameFloat {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-10px); }
+  }
+  .photo-frame::before, .photo-frame::after {
+    content:''; position:absolute;
+    border: 1px solid var(--hot);
+    transition: opacity 0.4s;
+    animation: borderPulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes borderPulse {
+    from { opacity:0.4; box-shadow: 0 0 10px rgba(255,0,127,0.2); }
+    to   { opacity:1;   box-shadow: 0 0 30px rgba(255,0,127,0.7); }
+  }
+  .photo-frame::before { inset:-10px; border-radius:2px; }
+  .photo-frame::after  { inset:-18px; border-radius:2px; animation-delay:0.5s; }
+  .photo-upload-zone {
+    width:100%; aspect-ratio:3/4; border-radius:2px;
+    background: linear-gradient(135deg,#7a003f 0%,#3d0028 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; border:1px dashed rgba(255,105,180,0.4);
+    transition: border-color 0.3s; overflow:hidden; position:relative;
+  }
+  .photo-upload-zone:hover { border-color: rgba(255,105,180,0.9); }
+  .photo-upload-zone img {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; border-radius:2px;
+  }
+  .upload-icon { font-size:2rem; opacity:0.5; }
+  .upload-text {
+    font-size:0.75rem; letter-spacing:0.15em;
+    color:var(--pink); opacity:0.6; text-align:center; padding:0 16px;
+  }
+  #fileInput { display:none; }
+  .photo-caption {
+    margin-top:28px; font-family:'Cormorant Garamond',serif;
+    font-style:italic; font-size:1.05rem;
+    color:var(--blush); opacity:0.8; letter-spacing:0.05em;
+  }
+
+  /* ── CLOSING ── */
+  #closing {
+    background: linear-gradient(180deg, var(--ink) 0%, #1a0010 100%);
+    text-align:center;
+  }
+  .closing-heart {
+    font-size:3.5rem; display:block; margin-bottom:28px; color:var(--hot);
+    animation: heartbeat 1.4s ease-in-out infinite, heartGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform:scale(1); }
+    14%     { transform:scale(1.2); }
+    28%     { transform:scale(1); }
+    42%     { transform:scale(1.1); }
+  }
+  @keyframes heartGlow {
+    from { filter: drop-shadow(0 0 8px rgba(255,0,127,0.5)); }
+    to   { filter: drop-shadow(0 0 28px rgba(255,0,127,1)); }
+  }
+  .closing-text {
+    font-family:'Cormorant Garamond',serif; font-style:italic;
+    font-size:clamp(1.3rem,4vw,1.8rem); color:var(--blush); line-height:1.7;
+  }
+  .closing-by {
+    margin-top:20px; font-family:'Jost',sans-serif; font-weight:200;
+    letter-spacing:0.25em; font-size:0.75rem;
+    color:var(--soft); text-transform:uppercase;
+  }
+  .closing-name-edit {
+    display:inline; outline:none;
+    border-bottom:1px dashed rgba(255,182,193,0.5);
+    color:var(--petal); min-width:60px;
+    font-family:inherit; font-size:inherit;
+    font-weight:inherit; letter-spacing:inherit; background:transparent;
+  }
+
+  /* ── shared animations ── */
+  @keyframes riseIn {
+    from { opacity:0; transform:translateY(22px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .reveal {
+    opacity:0; transform:translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* ── nav dots ── */
+  #nav-dots {
+    position:fixed; right:24px; top:50%;
+    transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:12px; z-index:10;
+  }
+  .dot {
+    width:6px; height:6px; border-radius:50%;
+    background:var(--hot); opacity:0.3;
+    cursor:pointer; transition:opacity 0.3s, transform 0.3s;
+  }
+  .dot.active { opacity:1; transform:scale(1.5); }
+
+  @media(max-width:480px){ #nav-dots{display:none;} }
+</style>
+</head>
+<body>
+
+<canvas id="fireworks-canvas"></canvas>
+<div id="stars"></div>
+<div id="petals-wrap"></div>
+<div id="hearts-wrap"></div>
+
+<nav id="nav-dots">
+  <div class="dot active" onclick="scrollTo(0)"></div>
+  <div class="dot" onclick="document.getElementById('photo').scrollIntoView({behavior:'smooth'})"></div>
+  <div class="dot" onclick="document.getElementById('closing').scrollIntoView({behavior:'smooth'})"></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">A celebration of you</p>
+  <div class="sparkle-wrap" id="nameWrap">
+    <h1 class="hero-name">Ghada</h1>
+  </div>
+  <p class="hero-sub">Happy Birthday, my love</p>
+  <div class="hero-divider"><span></span><em>with all my heart</em><span></span></div>
+
+  <!-- GIF Animation -->
+  <div class="hero-gif-wrap">
+    <img
+      class="hero-gif"
+      src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcWhiZzc0ZHB5NnRwNW9jaHR4dXd4OG1wZWQ0ZG52M3d2bXUzbjV0ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1JmGiBtqTuehfYxuy9/giphy.gif"
+      alt="Birthday animation"
+    />
+  </div>
+
+  <div class="scroll-hint"></div>
+</section>
+
+<!-- PHOTO -->
+<section id="photo">
+  <p class="photo-label reveal">A moment with you</p>
+  <div class="photo-frame reveal" onclick="document.getElementById('fileInput').click()" title="Click to upload your photo">
+    <div class="photo-upload-zone" id="photoZone">
+      <img id="heroImg" src="photo.jpeg" alt="Ghada"/>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*"/>
+  <p class="photo-caption reveal">— forever my Love</p>
+</section>
+
+<!-- CLOSING -->
+<section id="closing">
+  <span class="closing-heart">♡</span>
+  <p class="closing-text reveal">
+    Here's to you, Ghada —<br/>
+    may this year hold everything<br/>
+    your heart deserves.
+  </p>
+  <p class="closing-by reveal">
+    With love,&nbsp;
+    <span class="closing-name-edit">Ahmed</span>
+  </p>
+</section>
+
+<script>
+/* ══ STARS ══ */
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<160;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.2+0.4;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;--o:${(Math.random()*0.5+0.2).toFixed(2)};animation-delay:${(Math.random()*8).toFixed(1)}s;`;
+    c.appendChild(s);
+  }
+})();
+
+/* ══ ROSE PETALS ══ */
+(function(){
+  const wrap=document.getElementById('petals-wrap');
+  const cols=['#ff69b4','#ff1493','#ffc0cb','#ff007f','#ff4da6','#ff85b3','#ffb6c1','#ff6eb4'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div'); p.className='rp';
+    const col=cols[Math.floor(Math.random()*cols.length)];
+    const sz=Math.random()*16+10;
+    p.style.cssText=`left:${Math.random()*110-5}%;width:${sz}px;height:${sz*0.85}px;background:${col};animation-duration:${(Math.random()*12+10).toFixed(1)}s;animation-delay:${(Math.random()*20).toFixed(1)}s;border-radius:${Math.random()>0.5?'60% 40% 60% 40%':'40% 60% 40% 60%'} / 50% 50% 50% 50%;`;
+    wrap.appendChild(p);
+  }
+})();
+
+/* ══ FLOATING HEARTS ══ */
+(function(){
+  const wrap=document.getElementById('hearts-wrap');
+  const hlist=['♡','♥','❤','💕','💗','💖','💝'];
+  for(let i=0;i<35;i++){
+    const h=document.createElement('div'); h.className='fh';
+    h.textContent=hlist[Math.floor(Math.random()*hlist.length)];
+    const col=Math.random()>0.5?'#ff69b4':'#ff1493';
+    h.style.cssText=`left:${Math.random()*100}%;font-size:${(Math.random()*16+10).toFixed(0)}px;color:${col};animation-duration:${(Math.random()*14+12).toFixed(1)}s;animation-delay:${(Math.random()*22).toFixed(1)}s;`;
+    wrap.appendChild(h);
+  }
+})();
+
+/* ══ SPARKLES AROUND NAME ══ */
+(function(){
+  const wrap=document.getElementById('nameWrap');
+  const pos=[[-30,-20],[-15,-38],[10,-42],[35,-32],[52,-14],[56,12],[42,32],[16,42],[-12,40],[-36,26],[-46,4],[-42,-12],[26,-40],[-22,44],[46,-22],[0,-44],[60,0],[-55,0]];
+  pos.forEach(([x,y])=>{
+    const sp=document.createElement('div'); sp.className='sp';
+    const sz=Math.random()*5+3;
+    sp.style.cssText=`left:50%;top:50%;width:${sz}px;height:${sz}px;--sx:${x}px;--sy:${y}px;--sd:${(Math.random()*1.5+0.8).toFixed(1)}s;animation-delay:${(Math.random()*2).toFixed(1)}s;background:${Math.random()>0.5?'#ff69b4':'#ff1493'};`;
+    wrap.appendChild(sp);
+  });
+})();
+
+/* ══ FIREWORKS ══ */
+(function(){
+  const canvas=document.getElementById('fireworks-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[],done=false;
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+
+  const pinks=['#ff69b4','#ff1493','#ffc0cb','#ff007f','#ff4da6','#ff85b3','#ffb6c1','#ff6eb4','#ff2d7c','#ff8dc7'];
+
+  function Particle(x,y,col){
+    this.x=x; this.y=y; this.col=col;
+    const a=Math.random()*Math.PI*2, sp=Math.random()*7+2;
+    this.vx=Math.cos(a)*sp; this.vy=Math.sin(a)*sp;
+    this.alpha=1; this.decay=Math.random()*0.015+0.008;
+    this.size=Math.random()*3+1.5; this.gravity=0.07;
+    this.isHeart=Math.random()>0.65;
+  }
+  Particle.prototype.update=function(){
+    this.x+=this.vx; this.y+=this.vy;
+    this.vy+=this.gravity; this.vx*=0.98; this.alpha-=this.decay;
+  };
+  Particle.prototype.draw=function(){
+    ctx.save(); ctx.globalAlpha=Math.max(0,this.alpha); ctx.fillStyle=this.col;
+    if(this.isHeart){ ctx.font=`${this.size*5}px serif`; ctx.fillText('♥',this.x,this.y); }
+    else { ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+  };
+
+  function explode(x,y){
+    const col=pinks[Math.floor(Math.random()*pinks.length)];
+    for(let i=0;i<80;i++) particles.push(new Particle(x,y,col));
+  }
+
+  let count=0;
+  function launch(){
+    if(count>=14){done=true;return;}
+    explode(W*0.1+Math.random()*W*0.8, H*0.08+Math.random()*H*0.5);
+    count++;
+    setTimeout(launch, count<5?250:count<10?380:550);
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles=particles.filter(p=>p.alpha>0);
+    particles.forEach(p=>{p.update();p.draw();});
+    if(!done||particles.length>0) requestAnimationFrame(loop);
+    else canvas.style.display='none';
+  }
+
+  setTimeout(()=>{launch();loop();},700);
+})();
+
+/* ══ SCROLL REVEAL ══ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ══ NAV DOTS ══ */
+const sIds=['hero','photo','closing'];
+const dots=document.querySelectorAll('.dot');
+const sEls=sIds.map(id=>document.getElementById(id));
+const dObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){const idx=sEls.indexOf(e.target);dots.forEach((d,i)=>d.classList.toggle('active',i===idx));}
+  });
+},{threshold:0.5});
+sEls.forEach(s=>{ if(s) dObs.observe(s); });
+
+/* ══ PHOTO UPLOAD ══ */
+document.getElementById('fileInput').addEventListener('change',function(){
+  const file=this.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=document.getElementById('heroImg');
+    img.src=e.target.result; img.style.display='block';
+    const icon=document.querySelector('.upload-icon');
+    const text=document.querySelector('.upload-text');
+    if(icon) icon.style.display='none';
+    if(text) text.style.display='none';
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+</body>
+</html>
